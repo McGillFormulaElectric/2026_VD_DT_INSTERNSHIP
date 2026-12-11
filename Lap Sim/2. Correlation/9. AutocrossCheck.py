@@ -17,8 +17,8 @@ from Tire import Tire
 from SolverFunctions import corner_speed_ceiling, lap_profile, energy_and_time
 from Scoring import Scoring
 
-LOG = "autocross.mat"   # test lap
-TRACK = "autocrossID16"      # track map built from the same file
+LOG = "TorontoShootout2026.mat"   # test lap
+TRACK = "TorontoShootout2026"      # track map built from the same file
 STANDING_START = False             # True = start from 0 m/s, False = flying lap
 APEX_WINDOW = 5.0                  # m, search window around each apex for the minimum speed
 APEX_FLAG = 5.0                    # %, apex error beyond this gets a dot: red = sim too fast, green = sim too slow

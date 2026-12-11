@@ -37,13 +37,12 @@ EVENTS = {
 # ── changes to test, edit these ───────────────────────────────
 # (label, "car" or "tire", attribute, change in %), each one is run alone from the baseline
 CHANGES = [
-    ("MUX +10 %",                "tire", "muxScale",     +10),   # longitudinal grip
-    ("MUY +10 %",                "tire", "muyScale",     +10),   # lateral grip
+    ("MUX +5 %",                 "tire", "muxScale",      +5),   # longitudinal grip
+    ("MUY +5 %",                 "tire", "muyScale",      +5),   # lateral grip
     ("ClA +5 %",                 "car",  "CLA",           +5),
     ("CdA -5 %",                 "car",  "CDA",           -5),
     ("Mass -5 %",                "car",  "mass_total",    -5),   # total mass with driver, removed from mass_no_driver
     ("CG height -5 %",           "car",  "CG_height",     -5),
-    ("Torque +5 %",              "car",  "torque_scale",  +5),
 ]
 
 def apply_change(car, tire, where, attr, pct):
@@ -79,22 +78,18 @@ print(f"{'':24s}" + "".join(f"{name:>12s}" for name in EVENTS))
 for c, label in enumerate(labels):
     print(f"{label:24s}" + "".join(f"{dt[name][c]:>+12.3f}" for name in EVENTS))
 
-# plot: one page per event, biggest gain on top
+# plot: one page per event, vertical bars in the CHANGES order, MATLAB default colours
+MATLAB_COLORS = ["#0072BD", "#D95319", "#EDB120", "#7E2F8E", "#77AC30", "#4DBEEE", "#A2142F"]
+x = np.arange(len(CHANGES))
 for name in EVENTS:
-    d = dt[name]
-    order = np.argsort(d)[::-1]                        # most negative (biggest gain) ends on top
-    y = np.arange(len(CHANGES))
-    fig, ax = plt.subplots(figsize=(10, 6))
-    bars = ax.barh(y, d[order], color=["tab:green" if v < 0 else "tab:red" for v in d[order]])
-    for yi, v in zip(y, d[order]):
-        ax.text(v, yi, f" {v:+.3f} s ({v / base[name] * 100:+.2f} %) ", va="center",
-                ha="left" if v >= 0 else "right", fontsize=9)
-    ax.axvline(0, color="k")
-    ax.set_yticks(y, [labels[i] for i in order])
-    ax.set_xlabel("Change in lap time vs baseline (s), negative = faster")
-    ax.set_title(f"{name} sensitivity, baseline {base[name]:.3f} s", fontweight="bold")
-    ax.margins(x=0.25)                                 # room for the labels
-    ax.grid(True, axis="x")
+    gain = -dt[name] / base[name] * 100                # %, positive = faster
+    fig, ax = plt.subplots(figsize=(10, 7))
+    ax.bar(x, gain, color=[MATLAB_COLORS[i % len(MATLAB_COLORS)] for i in x], edgecolor="k", linewidth=0.5, width=0.8)
+    ax.axhline(0, color="k", linewidth=0.8)
+    ax.set_xticks(x, labels, rotation=30, ha="right", fontsize=13)
+    ax.tick_params(axis="y", labelsize=13)
+    ax.set_ylabel("(%)", fontsize=14)
+    ax.set_title(f"Relative Decrease in {name} Time From MFE26 Baseline", fontweight="bold", fontsize=14)
     plt.tight_layout()
 
 plt.show()

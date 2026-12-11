@@ -1,5 +1,5 @@
 import numpy as np
-from SolverFunctions import corner_speed_ceiling, lap_profile, energy_and_time
+from SolverFunctions import corner_speed_ceiling, lap_profile, energy_and_time, wheel_loads
 from Scoring import Scoring
 
 N_LAPS = 22   # laps, Michigan endurance
@@ -13,6 +13,7 @@ def solve(tire, car, track, v_max=None):
     # flying lap
     v, v_fwd, v_bwd = lap_profile(track, car, tire, v_max, standing_start=False)
     t, P_pack, E = energy_and_time(track, car, tire, v, v_max)
+    loads = wheel_loads(track, car, v, closed=True)
     flying_lap = t[-1] + track.ds / max(v[-1], 0.1)     # s
 
     total_time = flying_lap * N_LAPS                     # s
@@ -29,4 +30,5 @@ def solve(tire, car, track, v_max=None):
             "total_energy_kWh": total_E / 3.6e6,
             "avg_power_kW": total_E / total_time / 1000,
             "endurance_score": endurance_score,
-            "efficiency_score": efficiency_score}
+            "efficiency_score": efficiency_score,
+            "wheel_loads": loads}

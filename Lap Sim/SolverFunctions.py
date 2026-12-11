@@ -148,3 +148,16 @@ def lap_profile(track, car, tire, v_max, standing_start, torque_profile=None):
         v_fwd = forward_pass(track, car, tire, v_max, v0=v_max[0], n_loops=2, closed=True, torque_profile=torque_profile)
         v_bwd = backward_pass(track, car, tire, v_max, n_loops=2, closed=True)
     return np.minimum(v_fwd, v_bwd), v_fwd, v_bwd
+
+def wheel_loads(track, car, v, closed=True):
+    """Vertical load (N) on each wheel at every track point, from the final speed profile.
+    ax from the profile itself (no one step lag), ay signed from track.k."""
+    v_next = np.roll(v, -1) if closed else np.append(v[1:], v[-1])   # m/s, flying lap wraps
+    ax = (v_next**2 - v**2) / (2 * track.ds)      # m/s^2, + accelerating
+    ay = v**2 * track.k                           # m/s^2, signed
+    DF = ph.downforce(car, v)                     # N
+    return {"FzFL": np.maximum(ph.FL_Fz(car, DF, ay, ax), 0.0),   # N, lifted wheel = 0
+            "FzFR": np.maximum(ph.FR_Fz(car, DF, ay, ax), 0.0),
+            "FzRL": np.maximum(ph.RL_Fz(car, DF, ay, ax), 0.0),
+            "FzRR": np.maximum(ph.RR_Fz(car, DF, ay, ax), 0.0),
+            "ax": ax, "ay": ay}

@@ -80,7 +80,7 @@ class MFE26:
     drivetrain:            str   = "AWD"    # "AWD"  "RWD"  "FWD"
     gear_ratio:            float = 13.39    # final drive ratio
     regen:                 bool = False     # True if regen braking is enabled
-    max_regen_torque:      float = 10       # Nm  at motor
+    max_regen_torque:      float = 5       # Nm  at motor
     
     def __post_init__(self):
         # motor efficiency map, 2D, efficiency as a FRACTION
@@ -174,7 +174,7 @@ class MFE27:
     torque_scale:          float = 1.0      # fraction of rated torque actually delivered (correlation)
     efficiency_scale:      float = 0.95     # pack to shaft correction from accel.mat (0.82 measured vs 0.873 sim)
     drivetrain:            str   = "AWD"    # "AWD"  "RWD"  "FWD"
-    gear_ratio:            float = 12       # final drive ratio
+    gear_ratio:            float = 11       # final drive ratio
     regen:                 bool = False     # True if regen braking is enabled
     max_regen_torque:      float = 10       # Nm  at motor
     
